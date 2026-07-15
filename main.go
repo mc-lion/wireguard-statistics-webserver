@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -578,16 +577,34 @@ func handlePeerRoutes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	path := strings.TrimPrefix(r.URL.Path, "/api/peer/")
-	parts := strings.Split(path, "/")
+	// Полный путь: /api/peer/.../stats или /api/peer/.../status
+	path := r.URL.Path
 
-	if len(parts) < 2 {
+	// Определяем, какое действие запрошено
+	var action string
+	var pubkey string
+
+	if strings.HasSuffix(path, "/stats") {
+		action = "stats"
+		// Извлекаем ключ: удаляем префикс "/api/peer/" и суффикс "/stats"
+		base := strings.TrimPrefix(path, "/api/peer/")
+		pubkey = strings.TrimSuffix(base, "/stats")
+	} else if strings.HasSuffix(path, "/status") {
+		action = "status"
+		base := strings.TrimPrefix(path, "/api/peer/")
+		pubkey = strings.TrimSuffix(base, "/status")
+	} else {
 		http.Error(w, "Invalid URL. Use /api/peer/{pubkey}/stats or /status", http.StatusBadRequest)
 		return
 	}
 
-	pubkey := parts[0]
-	action := parts[1]
+	// Проверяем, что ключ не пустой
+	if pubkey == "" {
+		http.Error(w, "Missing peer public key", http.StatusBadRequest)
+		return
+	}
+
+	log.Printf("Peer route: pubkey=%s, action=%s", pubkey, action)
 
 	switch action {
 	case "stats":
@@ -595,29 +612,49 @@ func handlePeerRoutes(w http.ResponseWriter, r *http.Request) {
 	case "status":
 		handlePeerStatus(w, r, pubkey)
 	default:
-		http.Error(w, "Unknown action. Use 'stats' or 'status'", http.StatusBadRequest)
+		http.Error(w, "Unknown action", http.StatusBadRequest)
 	}
 }
 
 // handlePeerStats returns traffic data for a specific peer over a time period.
+// Query parameter: ?range=1h|24h|7d|30d|90d (default 7d)
 func handlePeerStats(w http.ResponseWriter, r *http.Request, pubkey string) {
-	days := 7
-	if d := r.URL.Query().Get("days"); d != "" {
-		if val, err := strconv.Atoi(d); err == nil && val > 0 && val <= 90 {
-			days = val
-		}
+	// Get the range parameter
+	rangeParam := r.URL.Query().Get("range")
+	if rangeParam == "" {
+		rangeParam = "7d"
+	}
+	log.Printf("Peer stats requested: pubkey=%s, range=%s", pubkey, rangeParam)
+
+	// Parse the range and build SQL interval
+	var interval string
+	switch rangeParam {
+	case "1h":
+		interval = "INTERVAL 1 HOUR"
+	case "24h", "1d":
+		interval = "INTERVAL 1 DAY"
+	case "7d":
+		interval = "INTERVAL 7 DAY"
+	case "30d":
+		interval = "INTERVAL 30 DAY"
+	case "90d":
+		interval = "INTERVAL 90 DAY"
+	default:
+		interval = "INTERVAL 7 DAY"
 	}
 
-	rows, err := db.Query(`
+	query := fmt.Sprintf(`
 		SELECT 
 			collected_at,
 			rx_bytes,
 			tx_bytes
 		FROM peer_stats
 		WHERE peer_public_key = ?
-		  AND collected_at > NOW() - INTERVAL ? DAY
+		  AND collected_at > NOW() - %s
 		ORDER BY collected_at ASC
-	`, pubkey, days)
+	`, interval)
+
+	rows, err := db.Query(query, pubkey)
 	if err != nil {
 		log.Printf("Stats query error: %v", err)
 		http.Error(w, "Database query failed", http.StatusInternalServerError)

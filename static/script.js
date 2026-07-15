@@ -15,8 +15,8 @@ let chart = null;
 /** @type {string|null} - Currently selected peer public key */
 let currentPeer = null;
 
-/** @type {number} - Selected time range in days (7, 30, or 90) */
-let currentDays = 7;
+/** @type {string} - Selected time range (e.g., "1h", "24h", "7d", "30d", "90d") */
+let currentRange = "7d";
 
 // ----------------------------------------------------------------------------
 // Helper Functions
@@ -161,8 +161,8 @@ function selectPeer(pubkey) {
     // Update the selected peer label
     document.getElementById('selectedPeer').textContent = userName;
 
-    // Load the chart data
-    loadStats(pubkey, currentDays);
+    // Load the chart data with current range
+    loadStats(pubkey, currentRange);
 }
 
 // ----------------------------------------------------------------------------
@@ -172,16 +172,16 @@ function selectPeer(pubkey) {
 /**
  * Fetch traffic data and render the chart
  * @param {string} pubkey - Public key of the peer
- * @param {number} days - Number of days to show
+ * @param {string} range - Time range (e.g., "1h", "24h", "7d", "30d", "90d")
  */
-async function loadStats(pubkey, days) {
+async function loadStats(pubkey, range) {
     try {
-        const res = await fetch(`/api/peer/${pubkey}/stats?days=${days}`);
+        const res = await fetch(`/api/peer/${pubkey}/stats?range=${range}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
 
         // Prepare data for Chart.js
-        const labels = data.map(d => new Date(d.time).toLocaleDateString('en-US', {
+        const labels = data.map(d => new Date(d.time).toLocaleString('en-US', {
             month: 'short',
             day: 'numeric',
             hour: '2-digit',
@@ -315,20 +315,19 @@ async function loadTopPeers() {
 
 /**
  * Change the time range for the traffic chart
- * @param {number} days - Number of days (7, 30, or 90)
+ * @param {string} range - New range (e.g., "1h", "24h", "7d", "30d", "90d")
  */
-function changeDays(days) {
-    currentDays = days;
+function changeRange(range) {
+    currentRange = range;
 
     // Update button active state
     document.querySelectorAll('.btn-group button').forEach(btn => {
-        const btnDays = parseInt(btn.dataset.days);
-        btn.classList.toggle('active', btnDays === days);
+        btn.classList.toggle('active', btn.dataset.range === range);
     });
 
     // Reload chart if a peer is selected
     if (currentPeer) {
-        loadStats(currentPeer, days);
+        loadStats(currentPeer, range);
     }
 }
 
@@ -346,7 +345,7 @@ function init() {
     // Attach click listeners to the time-range buttons
     document.querySelectorAll('.btn-group button').forEach(btn => {
         btn.addEventListener('click', () => {
-            changeDays(parseInt(btn.dataset.days));
+            changeRange(btn.dataset.range);
         });
     });
 
