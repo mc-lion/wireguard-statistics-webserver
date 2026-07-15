@@ -1,0 +1,245 @@
+/* ============================================================================
+   Global reset & layout
+   ============================================================================ */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 20px;
+    background: #f0f2f5;
+    color: #333;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+h1 {
+    color: #1a237e;
+    border-bottom: 3px solid #3f51b5;
+    padding-bottom: 10px;
+}
+
+h3 {
+    margin-top: 0;
+    color: #37474f;
+}
+
+/* ============================================================================
+   Cards (material design style)
+   ============================================================================ */
+
+.card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    transition: box-shadow 0.2s;
+}
+
+.card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* ============================================================================
+   Peer list: flex items with status dots
+   ============================================================================ */
+
+.peer-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.peer-item {
+    padding: 8px 18px;
+    border-radius: 30px;
+    background: #e8eaf6;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.15s, transform 0.1s;
+    border: 2px solid transparent;
+}
+
+.peer-item:hover {
+    background: #c5cae9;
+    transform: scale(1.02);
+}
+
+.peer-item.active {
+    border-color: #3f51b5;
+    background: #c5cae9;
+}
+
+/* Status indicator: green = online, red = offline */
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.status-online {
+    background: #4caf50;
+}
+
+.status-offline {
+    background: #ef5350;
+}
+
+/* User name inside peer item */
+.peer-item .user-name {
+    font-weight: 600;
+}
+
+/* Department badge */
+.peer-item .user-dept {
+    font-size: 11px;
+    color: #78909c;
+    background: #f0f0f0;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-left: 4px;
+}
+
+/* Interface name (small, subtle) */
+.peer-item .interface-name {
+    font-size: 11px;
+    color: #aaa;
+    margin-left: 4px;
+}
+
+.peer-count {
+    font-weight: normal;
+    color: #78909c;
+    font-size: 0.9rem;
+}
+
+/* ============================================================================
+   Chart container and header
+   ============================================================================ */
+
+.chart-container {
+    height: 380px;
+    margin-top: 8px;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.selected-peer {
+    color: #3f51b5;
+}
+
+/* ============================================================================
+   Button group for time range selection
+   ============================================================================ */
+
+.btn-group button {
+    background: #e8eaf6;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-left: 6px;
+}
+
+.btn-group button:hover {
+    background: #c5cae9;
+}
+
+.btn-group button.active {
+    background: #3f51b5;
+    color: white;
+}
+
+/* ============================================================================
+   Top peers table
+   ============================================================================ */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+th,
+td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+th {
+    background: #f5f5f5;
+    color: #37474f;
+    font-weight: 600;
+}
+
+tr:hover {
+    background: #f8f9fa;
+}
+
+/* Public key code in table */
+.key-code {
+    background: #f0f0f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+/* ============================================================================
+   Error messages
+   ============================================================================ */
+
+.error-message {
+    color: #e53935;
+    text-align: center;
+    padding: 40px;
+}
+
+.info-message {
+    color: #78909c;
+}
+
+/* ============================================================================
+   Responsive adjustments
+   ============================================================================ */
+
+@media (max-width: 600px) {
+    .chart-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .btn-group {
+        margin-top: 8px;
+    }
+    
+    .peer-item {
+        font-size: 12px;
+        padding: 6px 12px;
+    }
+    
+    .card {
+        padding: 16px;
+    }
+}

@@ -1,0 +1,43 @@
+# ============================================================================
+# Database configuration (used by both collector and web server)
+# ============================================================================
+database:
+  driver: mysql
+  host: localhost
+  port: 3306
+  user: wg_user
+  password: your_strong_password
+  name: wg_stats
+  tls:
+    enabled: false
+    ca_cert: /path/to/ca.pem
+    client_cert: /path/to/client-cert.pem
+    client_key: /path/to/client-key.pem
+    server_name: db.example.com
+    insecure_skip_verify: false
+
+# ============================================================================
+# WireGuard interfaces to monitor (used by collector)
+# ============================================================================
+wireguard:
+  interfaces:
+    - wg0
+    # - wg1   # uncomment if you have multiple interfaces
+
+# ============================================================================
+# Collection settings (used by collector)
+# ============================================================================
+collection:
+  interval: 60                    # seconds between collections
+  enable_daily_aggregation: true  # run daily summary at midnight
+  verbose: false                  # set to true for detailed logs
+
+# ============================================================================
+# Web server settings (used only by the web server)
+# ============================================================================
+web:
+  host: 0.0.0.0                    # bind to all interfaces (use 127.0.0.1 for local only)
+  port: 8080                       # HTTP server port
+  static_path: ./static            # Path to static files directory
+  users_file: ./users.yaml         # Path to users mapping file
+                                   # If not specified, defaults to ./users.yaml

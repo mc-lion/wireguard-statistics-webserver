@@ -1,0 +1,29 @@
+# ============================================================================
+# User mapping for WireGuard peers
+# Maps public keys to human-readable names and metadata
+# ============================================================================
+
+users:
+  - public_key: "YOUR_PEER_PUBLIC_KEY_1"
+    name: "Office VPN"
+    description: "Main office connection"
+    email: "office@example.com"
+    department: "IT"
+
+  - public_key: "YOUR_PEER_PUBLIC_KEY_2"
+    name: "John Doe"
+    description: "Developer laptop"
+    email: "john@example.com"
+    department: "Engineering"
+
+  - public_key: "YOUR_PEER_PUBLIC_KEY_3"
+    name: "Mobile Phone"
+    description: "iPhone 15 Pro"
+    email: "mobile@example.com"
+    department: "Sales"
+
+  - public_key: "YOUR_PEER_PUBLIC_KEY_4"
+    name: "Alice Smith"
+    description: "Designer workstation"
+    email: "alice@example.com"
+    department: "Design"
